@@ -285,10 +285,25 @@ public class WeatherUpdateService extends JobService {
         ComponentName component = new ComponentName(context, WeatherUpdateService.class);
         JobInfo job = new JobInfo.Builder(PERIODIC_UPDATE_JOB_ID, component)
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setPersisted(true)
                 .setPeriodic(interval)
                 .build();
         JobScheduler jobScheduler = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         jobScheduler.schedule(job);
+    }
+
+    public static void ensureUpdatePeriodic(Context context) {
+        if (!Config.isEnabled(context)) {
+            return;
+        }
+        final long interval = TimeUnit.HOURS.toMillis(Config.getUpdateInterval(context));
+        JobScheduler jobScheduler = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+        JobInfo pending = jobScheduler.getPendingJob(PERIODIC_UPDATE_JOB_ID);
+        if (pending != null && pending.isPeriodic() && pending.getIntervalMillis() == interval) {
+            if (DEBUG) Log.d(TAG, "periodic job already scheduled");
+            return;
+        }
+        scheduleUpdatePeriodic(context);
     }
 
     public static void scheduleUpdateOnce(Context context, long timeoutMillis, int jobId) {

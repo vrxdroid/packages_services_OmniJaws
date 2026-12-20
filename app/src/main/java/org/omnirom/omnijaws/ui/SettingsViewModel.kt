@@ -114,6 +114,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 )
             }
             _uiState.value = state
+            WeatherUpdateService.ensureUpdatePeriodic(ctx)
         }
     }
 
@@ -148,6 +149,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx)
         prefs.edit().putString(Config.PREF_KEY_UPDATE_INTERVAL, value).apply()
         _uiState.value = _uiState.value.copy(updateInterval = value)
+        WeatherUpdateService.scheduleUpdatePeriodic(ctx)
         scheduleUpdate()
     }
 
